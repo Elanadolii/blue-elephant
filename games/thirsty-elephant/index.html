@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>الفيل العطشان</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:#cfe8ff;font-family:"Segoe UI",Tahoma,Arial,sans-serif;overflow:hidden}
+#app{position:relative;max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;background:linear-gradient(#bfe1ff,#eaf6ff 58%,#ffe9a8 58%);overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;height:56px}
+#stars{display:flex;gap:3px}#stars svg{width:24px;height:24px}
+#bar{display:flex;gap:4px}#bar i{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #0048E8}#bar i.on{background:#0048E8}
+#field{position:relative;flex:1;margin:4px 12px;border-radius:24px;background:rgba(255,255,255,.6);display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px;padding:8px}
+.it{width:74px;height:74px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;box-shadow:0 3px 0 #9cc4f5;cursor:pointer;transition:transform .4s,opacity .4s}
+.it svg{width:56px;height:56px}
+.it.gone{transform:scale(.1) translateY(-140px);opacity:0;pointer-events:none}
+#count{position:absolute;top:2px;inset-inline-start:14px;font-size:64px;font-weight:bold;color:#e8590c;text-shadow:0 2px 0 #fff}
+#ele{height:120px;display:flex;justify-content:center;align-items:flex-end;position:relative}
+#ele svg.e{height:120px;transition:transform .3s}
+#ele.happy svg.e{animation:hop .6s 2}
+#ele.nod svg.e{animation:nod .35s}
+@keyframes hop{50%{transform:translateY(-26px) rotate(-4deg)}}
+@keyframes nod{50%{transform:scale(1.08) rotate(3deg)}}
+#water{position:absolute;top:10px;inset-inline-start:50%;display:none;gap:6px}
+#water svg{width:30px;height:30px;animation:fall .8s infinite}
+@keyframes fall{from{transform:translateY(-30px);opacity:0}50%{opacity:1}to{transform:translateY(40px);opacity:0}}
+#answers{display:flex;gap:10px;justify-content:center;padding:8px 12px 18px;min-height:110px}
+.ans{flex:1;max-width:150px;height:84px;font-size:46px;font-weight:bold;border:0;border-radius:22px;background:#0048E8;color:#fff;box-shadow:0 5px 0 #002a8a;cursor:pointer}
+.ans:active{transform:translateY(4px);box-shadow:0 1px 0 #002a8a}
+.ans.bad{background:#f59f00;box-shadow:0 5px 0 #b36b00;animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#hand{position:absolute;left:0;top:0;width:64px;height:76px;z-index:5;pointer-events:none;display:none;transition:transform .7s ease-in-out}
+#hand svg{width:64px;height:76px;transform-origin:20px 6px;animation:bob 1s infinite}
+#hand.tap svg{animation:tap .45s}
+@keyframes bob{50%{transform:translate(0,10px)}}
+@keyframes tap{40%{transform:translate(0,22px) scale(.88)}}
+.hide{display:none!important}
+#overlay{position:absolute;inset:0;z-index:9;background:#1450e0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px}
+#overlay svg.e{height:170px}
+#go{width:130px;height:130px;border:0;border-radius:50%;background:#ffd43b;box-shadow:0 6px 0 #b8941a;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#go svg{width:60px;height:60px}
+#go:active{transform:translateY(5px);box-shadow:0 1px 0 #b8941a}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><div id="bar"></div><div id="stars"></div></header>
+  <div id="field"><div id="count"></div></div>
+  <div id="ele"></div>
+  <div id="answers"></div>
+  <div id="hand"></div>
+  <div id="overlay"><div class="eh"></div><div id="win" class="hide" style="display:flex;gap:6px"></div><button id="go" aria-label="play"><svg viewBox="0 0 60 60"><polygon points="14,6 54,30 14,54" fill="#0b2a7a"/></svg></button></div>
+</div>
+<script>
+(function(){
+var ELE='<svg class="e" viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">'+'<ellipse cx="100" cy="150" rx="60" ry="7" fill="#0003"/><ellipse cx="40" cy="70" rx="34" ry="42" fill="#3b7bff"/><ellipse cx="40" cy="72" rx="22" ry="30" fill="#8fb4ff"/><rect x="60" y="95" width="26" height="52" rx="10" fill="#0048E8"/><rect x="112" y="95" width="26" height="52" rx="10" fill="#0048E8"/><ellipse cx="105" cy="85" rx="58" ry="46" fill="#0048E8"/><circle cx="148" cy="62" r="38" fill="#0048E8"/><ellipse cx="116" cy="58" rx="30" ry="36" fill="#3b7bff"/><circle cx="160" cy="55" r="9" fill="#fff"/><circle cx="163" cy="56" r="4.5" fill="#0b2a7a"/><path d="M170 78 q30 5 24 40 q-2 12 -14 8" stroke="#0048E8" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M150 80 l16 8" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M152 42 q8 -6 18 -2" stroke="#0b2a7a" stroke-width="3" fill="none" stroke-linecap="round"/>'+'</svg>';
+var HAND='<svg viewBox="0 0 64 76" xmlns="http://www.w3.org/2000/svg"><path d="M20 4 q-7 0 -7 8 v30 l-6 -8 q-5 -4 -7 1 q0 4 5 11 l12 18 q5 6 12 6 h14 q14 0 14 -16 v-22 q0 -6 -6 -6 q-3 0 -5 2 q-1 -5 -6 -5 q-3 0 -5 2 q-1 -4 -5 -4 q-2 0 -3 1 v-18 q0 -8 -7 -8z" fill="#ffd9b0" stroke="#c98a4b" stroke-width="3" stroke-linejoin="round"/></svg>';
+var STAR='<svg viewBox="0 0 24 24"><polygon points="12,1 15,9 23,9 17,14 19,22 12,17 5,22 7,14 1,9 9,9" fill="#ffc400" stroke="#e08a00" stroke-width="1.5"/></svg>';
+var DROP='<svg viewBox="0 0 24 24"><path d="M12 2 C6 11 5 14 5 16 a7 7 0 0 0 14 0 c0-2 -1-5 -7-14z" fill="#38b6ff"/></svg>';
+var OBJ=[
+ '<svg viewBox="0 0 48 48"><circle cx="24" cy="28" r="16" fill="#e03131"/><path d="M24 12 q2 -8 9 -9 q-1 8 -9 9z" fill="#2f9e44"/><circle cx="18" cy="24" r="3" fill="#ff8787"/></svg>',
+ '<svg viewBox="0 0 48 48"><polygon points="24,3 30,18 46,18 33,28 38,44 24,34 10,44 15,28 2,18 18,18" fill="#ffc400" stroke="#e08a00" stroke-width="2"/></svg>',
+ '<svg viewBox="0 0 48 48"><ellipse cx="21" cy="24" rx="16" ry="10" fill="#fd7e14"/><polygon points="34,24 46,12 46,36" fill="#fd7e14"/><circle cx="12" cy="21" r="2.5" fill="#fff"/><circle cx="12" cy="21" r="1.2" fill="#000"/></svg>',
+ '<svg viewBox="0 0 48 48"><ellipse cx="24" cy="20" rx="14" ry="17" fill="#ae3ec9"/><path d="M24 37 l-4 8 h8z" fill="#862e9c"/><ellipse cx="18" cy="14" rx="3" ry="5" fill="#d0a2e6"/></svg>',
+ '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="6" fill="#ffd43b"/><g fill="#ff6b9d"><circle cx="24" cy="10" r="7"/><circle cx="24" cy="38" r="7"/><circle cx="10" cy="24" r="7"/><circle cx="38" cy="24" r="7"/></g><circle cx="24" cy="24" r="6" fill="#ffd43b"/></svg>'
+];
+var level=1,counted=0,total=0,locked=false,stars=0,idle=null,phase="count";
+var $=function(i){return document.getElementById(i)};
+document.querySelector(".eh").innerHTML=ELE;$("ele").innerHTML=ELE;$("hand").innerHTML=HAND;
+var bar=$("bar");for(var i=0;i<10;i++){bar.appendChild(document.createElement("i"))}
+function say(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="ar-EG";u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+var NAMES=["واحد","اتنين","تلاتة","أربعة","خمسة","ستة","سبعة","تمانية","تسعة","عشرة"];
+function hand(el){
+  var h=$("hand");clearTimeout(idle);
+  if(!el){h.style.display="none";return}
+  var a=$("app").getBoundingClientRect(),r=el.getBoundingClientRect();
+  if(h.style.display!=="block"){h.style.transition="none";h.style.display="block";}
+  h.style.transform="translate("+(r.left-a.left+r.width/2-20)+"px,"+(r.top-a.top+r.height/2-4)+"px)";
+  void h.offsetWidth;h.style.transition="";
+  // auto-demo tap if the child waits
+  idle=setTimeout(function(){
+    if(locked)return;
+    h.classList.add("tap");setTimeout(function(){h.classList.remove("tap");if(!locked&&el.parentNode)el.click()},350);
+  },level<=2?2600:5000);
+}
+window.addEventListener("resize",function(){if(!locked)nextTarget()});
+function nextTarget(){
+  if(phase==="count"){var n=document.querySelector(".it:not(.gone)");hand(n);}
+  else{var c=[].slice.call(document.querySelectorAll(".ans")).filter(function(e){return +e.textContent===total})[0];hand(c)}
+}
+function start(){
+  $("overlay").classList.add("hide");$("win").classList.add("hide");
+  level=1;stars=0;$("stars").innerHTML="";newLevel();
+}
+function newLevel(){
+  locked=false;counted=0;total=level;phase="count";
+  [].forEach.call(bar.children,function(b,i){b.className=i<level-1?"on":""});
+  var o=OBJ[Math.floor(Math.random()*OBJ.length)];
+  var f=$("field");[].slice.call(f.querySelectorAll(".it")).forEach(function(n){n.remove()});
+  $("count").textContent="";
+  var w=$("water");if(w)w.remove();
+  $("ele").classList.remove("happy");
+  for(var i=0;i<total;i++){
+    var d=document.createElement("div");d.className="it";d.innerHTML=o;
+    d.addEventListener("click",function(){
+      if(this.classList.contains("gone")||locked)return;
+      this.classList.add("gone");counted++;
+      $("count").textContent=counted;say(NAMES[counted-1]);
+      $("ele").classList.remove("nod");void $("ele").offsetWidth;$("ele").classList.add("nod");
+      var left=document.querySelector(".it:not(.gone)");
+      if(left){hand(left)}else{hand(null);setTimeout(showAnswers,1100)}
+    });
+    f.appendChild(d);
+  }
+  $("answers").innerHTML="";
+  setTimeout(function(){say("يلا نعد");setTimeout(nextTarget,900)},300);
+}
+function showAnswers(){
+  phase="ans";
+  var opts=[total];
+  while(opts.length<3){var r=Math.max(1,Math.min(10,total+Math.floor(Math.random()*5)-2));if(opts.indexOf(r)<0)opts.push(r)}
+  shuffle(opts);
+  var a=$("answers");a.innerHTML="";
+  opts.forEach(function(n){
+    var b=document.createElement("button");b.className="ans";b.textContent=n;
+    b.addEventListener("click",function(){answer(n,b)});a.appendChild(b);
+  });
+  say("كام عددهم؟");
+  setTimeout(nextTarget,1300);
+}
+function answer(n,b){
+  if(locked)return;
+  if(n===total){
+    locked=true;hand(null);stars++;
+    $("stars").innerHTML=STAR.repeat(Math.min(stars,10));
+    $("ele").classList.add("happy");
+    var w=document.createElement("div");w.id="water";w.style.display="flex";
+    w.innerHTML=DROP+DROP+DROP+DROP;$("ele").appendChild(w);
+    say("برافو! "+NAMES[total-1]);
+    setTimeout(function(){if(level>=10){finish()}else{level++;newLevel()}},2300);
+  }else{
+    b.classList.add("bad");say("جرب تاني");
+    setTimeout(function(){b.classList.remove("bad")},400);
+    nextTarget();
+  }
+}
+function finish(){
+  $("win").innerHTML=STAR.repeat(5).replace(/<svg /g,'<svg width="44" height="44" ');
+  $("win").classList.remove("hide");$("overlay").classList.remove("hide");
+  say("برافو عليك");
+}
+$("go").addEventListener("click",start);
+})();
+</script>
+</body>
+</html>
